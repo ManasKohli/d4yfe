@@ -53,14 +53,14 @@ export default function AuthProvider({ children, client = getSupabase() }: { chi
         loadedFor.current = null;
         await client?.auth.signOut({ scope: 'local' });
         setState({ status: 'signed-out' });
-        throw new Error('This account can’t sign in. Contact D4Y if you think that’s a mistake.');
+        throw new Error('This account can’t sign in. Contact D4Y if you think that’s a mistake.', { cause: error });
       }
       loadedFor.current = null;
       const message = error instanceof ApiRequestError && error.status !== 0 && error.status < 500
         ? error.message
         : 'We couldn’t load your account. Check your connection and try again.';
       setState({ status: 'error', message });
-      throw new Error(message);
+      throw new Error(message, { cause: error });
     }
   }, [client]);
 
