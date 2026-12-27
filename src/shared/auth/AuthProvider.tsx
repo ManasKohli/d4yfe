@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { testAccounts, testPassword } from '@/data/demo';
 import { ApiRequestError, getMe } from '@/shared/api/client';
 import { getSupabase } from '@/shared/api/supabase';
 import { AuthContext, type AuthContextValue, type AuthState } from '@/shared/auth/authContext';
 import type { Me } from '@/types';
 
-const notConnected = () => new Error('Sign-in is not connected yet. Use the preview links below.');
+const notConnected = () => new Error('This is a test site, so passwords can’t be changed. Use a test account.');
+
+// Without a backend, only the test accounts can sign in. The tab remembers which one across reloads.
+const testSessionKey = 'd4y-test-account';
+const findTestAccount = (email: string | null) => testAccounts.find(account => account.email === email?.trim().toLowerCase());
+
+function initialState(client: SupabaseClient | null): AuthState {
+  if (client) return { status: 'loading' };
+  const me = findTestAccount(sessionStorage.getItem(testSessionKey));
+  return me ? { status: 'signed-in', me } : { status: 'disabled' };
+}
 
 /** Plain-language messages for Supabase Auth errors people can fix themselves. */
 function authMessage(error: { code?: string; message: string }): string {
@@ -25,7 +36,7 @@ function authMessage(error: { code?: string; message: string }): string {
  * /me (the API reads it from the database), never from the token (backend plan section 8).
  */
 export default function AuthProvider({ children, client = getSupabase() }: { children: ReactNode; client?: SupabaseClient | null }) {
-  const [state, setState] = useState<AuthState>(client ? { status: 'loading' } : { status: 'disabled' });
+  const [state, setState] = useState<AuthState>(() => initialState(client));
   const [attempt, setAttempt] = useState(0);
   // The user id whose profile is loaded or loading, so token refreshes don't refetch /me.
   const loadedFor = useRef<string | null>(null);
@@ -42,14 +53,14 @@ export default function AuthProvider({ children, client = getSupabase() }: { chi
         loadedFor.current = null;
         await client?.auth.signOut({ scope: 'local' });
         setState({ status: 'signed-out' });
-        throw new Error('This account can’t sign in. Contact D4Y if you think that’s a mistake.');
+        throw new Error('This account can’t sign in. Contact D4Y if you think that’s a mistake.', { cause: error });
       }
       loadedFor.current = null;
       const message = error instanceof ApiRequestError && error.status !== 0 && error.status < 500
         ? error.message
         : 'We couldn’t load your account. Check your connection and try again.';
       setState({ status: 'error', message });
-      throw new Error(message);
+      throw new Error(message, { cause: error });
     }
   }, [client]);
 
@@ -83,7 +94,13 @@ export default function AuthProvider({ children, client = getSupabase() }: { chi
   const value = useMemo<AuthContextValue>(() => ({
     state,
     async signIn(email, password) {
-      if (!client) throw notConnected();
+      if (!client) {
+        const me = findTestAccount(email);
+        if (!me || password !== testPassword) throw new Error(authMessage({ code: 'invalid_credentials', message: '' }));
+        sessionStorage.setItem(testSessionKey, me.email);
+        setState({ status: 'signed-in', me });
+        return me;
+      }
       const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
       if (error || !data.session) throw new Error(authMessage(error ?? { message: 'no session' }));
       setState({ status: 'loading' });
@@ -92,6 +109,7 @@ export default function AuthProvider({ children, client = getSupabase() }: { chi
     async signOut() {
       loadedFor.current = null;
       if (client) await client.auth.signOut();
+      else sessionStorage.removeItem(testSessionKey);
       setState(client ? { status: 'signed-out' } : { status: 'disabled' });
     },
     async sendPasswordReset(email) {
