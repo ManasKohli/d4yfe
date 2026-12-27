@@ -3,11 +3,32 @@
 // Names, dates, and school details are illustrative and must not be shown to real users as fact.
 
 import type {
-  Assignment, AvailabilitySlot, Bookable, Enrollment, Feedback, HardshipApplication, Mentor, MentorSummary,
+  Assignment, AvailabilitySlot, Bookable, Enrollment, Feedback, HardshipApplication, Me, Mentor, MentorSummary,
   OpenReview, QueueItem, RosterEntry, School, Session, Student, VolunteerEntry,
 } from '@/types';
 
 export const demoNotice = 'These pages show sample data. They switch to your own records as each one connects to the program database.';
+
+// ---- Test accounts --------------------------------------------------------
+
+/**
+ * One ready-to-use account per role for sites built without a backend (preview mode). They only
+ * choose which sample pages to show and unlock nothing real, so the password can be public.
+ * A site connected to Supabase never accepts them.
+ */
+export const testPassword = 'D4yPilotTest1';
+
+export const testAccounts: Me[] = [
+  {
+    id: 'student-sam', email: 'student@d4y.test', fullName: 'Sam L.', role: 'student', mentor: null,
+    student: {
+      track: 'Canada', cycle: '2027', cohortId: 'pilot', hasSeat: true, primaryMentorId: 'm1',
+      enrolledModules: ['applicant-strategy', 'dat', 'casper', 'personal-statement'], credits: { review: 1, oneOnOne: 2 },
+    },
+  },
+  { id: 'm1', email: 'mentor@d4y.test', fullName: 'Priya R.', role: 'mentor', student: null, mentor: { title: 'Second-year dental student', status: 'active', schedulingUrl: null } },
+  { id: 'admin-1', email: 'admin@d4y.test', fullName: 'D4Y coordinator', role: 'admin', student: null, mentor: null },
+];
 
 // ---- Student portal -------------------------------------------------------
 
@@ -172,13 +193,28 @@ export const roster: RosterEntry[] = [
   { id: 'u4', name: 'Noah M.', track: 'US', package: 'Individual modules', mentor: 'Daniel O.', modules: 2, done: 1 },
   { id: 'u5', name: 'Leila S.', track: 'Canada', package: 'Premium', mentor: 'Daniel O.', modules: 7, done: 3 },
   { id: 'u6', name: 'Hardship seat A-103', track: 'Canada', package: 'Premium', mentor: 'Mei W.', modules: 7, done: 0 },
+  { id: 'u7', name: 'Ethan B.', track: 'Canada', package: 'Application', mentor: 'Daniel O.', modules: 4, done: 4 },
+  { id: 'u8', name: 'Grace H.', track: 'US', package: 'Essential', mentor: 'Daniel O.', modules: 3, done: 1 },
+  { id: 'u9', name: 'Omar F.', track: 'Canada', package: 'Premium', mentor: 'Daniel O.', modules: 7, done: 5 },
+  { id: 'u10', name: 'Chloe D.', track: 'Canada', package: 'Application', mentor: 'Mei W.', modules: 4, done: 2 },
+  { id: 'u11', name: 'Ryan P.', track: 'US', package: 'Individual modules', mentor: 'Mei W.', modules: 1, done: 0 },
+  { id: 'u12', name: 'Hardship seat A-101', track: 'US', package: 'Application', mentor: 'Mei W.', modules: 4, done: 3 },
+  { id: 'u13', name: 'Sofia G.', track: 'US', package: 'Premium', mentor: 'Hannah C.', modules: 7, done: 4 },
+  { id: 'u14', name: 'Marcus W.', track: 'Canada', package: 'Essential', mentor: 'Hannah C.', modules: 3, done: 2 },
+  { id: 'u15', name: 'Aisha N.', track: 'Canada', package: 'Application', mentor: 'Hannah C.', modules: 4, done: 1 },
+  { id: 'u16', name: 'Lucas T.', track: 'US', package: 'Application', mentor: 'Tomás V.', modules: 4, done: 0 },
+  { id: 'u17', name: 'Emily Z.', track: 'Canada', package: 'Premium', mentor: 'Tomás V.', modules: 7, done: 6 },
+  { id: 'u18', name: 'Dev S.', track: 'Canada', package: 'Individual modules', mentor: 'Tomás V.', modules: 2, done: 2 },
 ];
 
 export const mentors: MentorSummary[] = [
   { id: 'm1', name: 'Priya R.', role: 'Dental student', students: 3, reviewsThisMonth: 3, limit: 4, hours: 18, status: 'active' },
-  { id: 'm2', name: 'Daniel O.', role: 'Dentist', students: 2, reviewsThisMonth: 2, limit: 3, hours: 11, status: 'active' },
-  { id: 'm3', name: 'Mei W.', role: 'Recent graduate', students: 1, reviewsThisMonth: 0, limit: 4, hours: 4, status: 'active' },
+  { id: 'm2', name: 'Daniel O.', role: 'Dentist', students: 5, reviewsThisMonth: 3, limit: 3, hours: 11, status: 'active' },
+  { id: 'm3', name: 'Mei W.', role: 'Recent graduate', students: 4, reviewsThisMonth: 3, limit: 4, hours: 9, status: 'active' },
   { id: 'm4', name: 'Arjun P.', role: 'D4Y alumni', students: 0, reviewsThisMonth: 0, limit: 2, hours: 0, status: 'onboarding' },
+  { id: 'm5', name: 'Hannah C.', role: 'Dentist', students: 3, reviewsThisMonth: 2, limit: 4, hours: 14, status: 'active' },
+  { id: 'm6', name: 'Tomás V.', role: 'Dental student', students: 3, reviewsThisMonth: 1, limit: 4, hours: 6, status: 'active' },
+  { id: 'm7', name: 'Nadia E.', role: 'Recent graduate', students: 0, reviewsThisMonth: 0, limit: 3, hours: 2, status: 'onboarding' },
 ];
 
 /** Open reviews across all mentors. `submitted` drives the escalation rule. */
@@ -188,14 +224,25 @@ export const openReviews: OpenReview[] = [
   { id: 'q3', student: 'Ava T.', title: 'DAT study plan', mentor: 'Priya R.', submitted: '2026-11-07' },
   { id: 'q5', student: 'Ava T.', title: 'CASPer practice set', mentor: 'Priya R.', submitted: '2026-11-12' },
   { id: 'q4', student: 'Leila S.', title: 'CASPer practice set', mentor: 'Daniel O.', submitted: '2026-11-04' },
+  { id: 'q6', student: 'Omar F.', title: 'Recorded practice answers', mentor: 'Daniel O.', submitted: '2026-11-12' },
+  { id: 'q7', student: 'Chloe D.', title: 'Personal statement draft 1', mentor: 'Mei W.', submitted: '2026-11-08' },
+  { id: 'q8', student: 'Ryan P.', title: 'DAT study plan', mentor: 'Mei W.', submitted: '2026-11-10' },
+  { id: 'q9', student: 'Sofia G.', title: 'Experience log and 3 entries', mentor: 'Hannah C.', submitted: '2026-11-05' },
+  { id: 'q10', student: 'Aisha N.', title: 'Planning checklist and timeline', mentor: 'Hannah C.', submitted: '2026-11-13' },
+  { id: 'q11', student: 'Lucas T.', title: 'Planning checklist and timeline', mentor: 'Tomás V.', submitted: '2026-11-03' },
+  { id: 'q12', student: 'Emily Z.', title: 'Personal statement final draft', mentor: 'Tomás V.', submitted: '2026-11-11' },
 ];
 
-export const completedReviewsThisMonth = 21;
+export const completedReviewsThisMonth = 12;
 
 /** Hardship applications are identified by number only so reviewers stay blind to the applicant. */
 export const hardshipApplications: HardshipApplication[] = [
   { id: 'A-102', submitted: '2026-11-03', reviewsDone: 1, reviewsNeeded: 2, status: 'pending', outcome: null },
   { id: 'A-103', submitted: '2026-10-21', reviewsDone: 2, reviewsNeeded: 2, status: 'approved', outcome: 'Premium package' },
+  { id: 'A-101', submitted: '2026-10-14', reviewsDone: 2, reviewsNeeded: 2, status: 'approved', outcome: 'Application package' },
+  { id: 'A-104', submitted: '2026-11-06', reviewsDone: 1, reviewsNeeded: 2, status: 'pending', outcome: null },
+  { id: 'A-105', submitted: '2026-11-10', reviewsDone: 0, reviewsNeeded: 2, status: 'pending', outcome: null },
+  { id: 'A-106', submitted: '2026-11-12', reviewsDone: 0, reviewsNeeded: 2, status: 'pending', outcome: null },
 ];
 
 /** The date the sample data is anchored to. Replace with the real current date once data is live. */
