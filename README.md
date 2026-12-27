@@ -189,7 +189,6 @@ The repository is connected to Vercel for non-production builds only. `vercel.js
 |---|---|---|
 | Type-check, lint, tests, build (`npm run check`) | `.github/workflows/ci.yml` | Every PR and push to `main` |
 | `npm audit`: high+ advisories in runtime deps (what ships to the browser) | `ci.yml` | Every PR and push to `main` |
-| Dependency and Actions updates, grouped; security fixes as published | `.github/dependabot.yml` | Monthly PRs |
 | Preview deploy per PR (non-production) | Vercel Git integration | Every push |
 | Production deploy to Firebase Hosting (planned) | GitHub Actions deploy workflow | Merge to `main` |
 
