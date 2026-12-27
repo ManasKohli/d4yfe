@@ -1,7 +1,7 @@
 import { roleHome } from '@/app/paths';
 import type { Role } from '@/types';
 
-/** The three signed-in roles. In preview mode (no backend) the sign-in page links straight to each area. */
+/** The three signed-in roles. In preview mode (no backend) the sign-in page offers a test account for each. */
 export const roles: { id: Role; label: string; home: string; description: string }[] = [
   { id: 'student', label: 'Student', home: roleHome.student, description: 'Modules, assignments, feedback, sessions' },
   { id: 'mentor', label: 'Mentor', home: roleHome.mentor, description: 'Review queue, availability, volunteer record' },
