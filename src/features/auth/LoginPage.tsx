@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { testAccounts, testPassword } from '@/data/demo';
 import { afterSignIn, roles } from '@/features/auth/auth';
 import { useAuth } from '@/shared/auth/authContext';
 import useDocumentTitle from '@/shared/hooks/useDocumentTitle';
@@ -22,20 +23,24 @@ export default function LoginPage() {
   if (state.status === 'signed-in') return <Navigate to={afterSignIn(state.me.role, next)} replace/>;
   const preview = state.status === 'disabled';
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
+  const enter = async (email: string, password: string) => {
     setPending(true);
     setError('');
     setNotice('');
     try {
-      const me = await signIn(String(data.get('email')), String(data.get('password')));
+      const me = await signIn(email, password);
       navigate(afterSignIn(me.role, next), { replace: true });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Sign-in failed.');
     } finally {
       setPending(false);
     }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    void enter(String(data.get('email')), String(data.get('password')));
   };
 
   const handleReset = async () => {
@@ -78,19 +83,24 @@ export default function LoginPage() {
         </form>
         {preview && (
           <section aria-labelledby="preview-title">
-            <h2 id="preview-title" className="mb-3 text-sm font-semibold tracking-wider text-accent uppercase">Preview an area</h2>
+            <h2 id="preview-title" className="mb-1 text-sm font-semibold tracking-wider text-accent uppercase">Test accounts</h2>
+            <p className="mb-3 text-sm text-muted">Choose one to sign in, or type its email above. Password for all: <code className="text-ink">{testPassword}</code></p>
             <ul className="overflow-hidden rounded-card border border-line bg-card">
-              {roles.map(role => (
-                <li key={role.id} className="border-b border-line last:border-b-0">
-                  <Link to={role.home} className="flex min-h-14 items-center justify-between gap-4 px-5 py-3 text-ink no-underline hover:bg-surface">
-                    <span>
-                      <strong className="block">{role.label}</strong>
-                      <span className="text-sm text-muted">{role.description}</span>
-                    </span>
-                    <Icon name="arrow" size={18}/>
-                  </Link>
-                </li>
-              ))}
+              {testAccounts.map(account => {
+                const role = roles.find(item => item.id === account.role);
+                return (
+                  <li key={account.id} className="border-b border-line last:border-b-0">
+                    <button type="button" disabled={pending} onClick={() => { void enter(account.email, testPassword); }} className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-3 text-left text-ink hover:bg-surface">
+                      <span>
+                        <strong className="block">{role?.label}</strong>
+                        <span className="block text-sm">{account.email}</span>
+                        <span className="text-sm text-muted">{role?.description}</span>
+                      </span>
+                      <Icon name="arrow" size={18}/>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
